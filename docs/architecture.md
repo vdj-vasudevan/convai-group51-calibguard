@@ -4,7 +4,7 @@ CalibGuard is a conversational coordinator for a research lab's instruments. Use
 calibration, and log new calibrations in plain English. **A run is blocked when the instrument's calibration is
 expired or the instrument is incompatible with the method.**
 
-This document covers the conversation layer (Member 1 / VasuDeven). The real backend (`store.py`,
+This document covers the conversation layer. The real backend (`store.py`,
 `validator.py`, `actions.py`) is Shambu's and plugs in through `contracts.py`.
 
 ## 1. High-level architecture
