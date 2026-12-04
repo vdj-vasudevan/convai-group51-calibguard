@@ -4,7 +4,7 @@
 
 Backend selection (env CALIBGUARD_BACKEND):
     stub  (default)  in-memory dev stub, writes are SIMULATED
-    real             src/actions.py must expose create_backend() -> Backend (Shambu's work)
+    real             src/actions.py must expose create_backend() -> Backend
 """
 from __future__ import annotations
 

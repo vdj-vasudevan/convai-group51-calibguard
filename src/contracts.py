@@ -1,7 +1,7 @@
 """contracts.py - the agreement between the conversation layer and the backend.
 
 The chat side (nlu / dialogue / responder) only ever talks to a `Backend`.
-Shambu's real backend (store.py, validator.py, actions.py) and our
+Backend (store.py, validator.py, actions.py) and our
 dev_stub_backend.py both implement this Protocol, so they are swappable.
 
 Data crossing the boundary is plain JSON-friendly dicts (TypedDicts below) with

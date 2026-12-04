@@ -1,4 +1,4 @@
-"""dev_stub_backend.py - throw-away in-memory Backend used until Shambu's real
+"""dev_stub_backend.py - throw-away in-memory Backend used until real
 store/validator/actions land.
 
 Reads and validation behave realistically (so the chat flows can be demoed),
