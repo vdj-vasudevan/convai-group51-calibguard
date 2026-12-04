@@ -5,7 +5,7 @@ calibration, and log new calibrations in plain English. **A run is blocked when 
 expired or the instrument is incompatible with the method.**
 
 This document covers the conversation layer. The real backend (`store.py`,
-`validator.py`, `actions.py`) is Shambu's and plugs in through `contracts.py`.
+`validator.py`, `actions.py`) and plugs in through `contracts.py`.
 
 ## 1. High-level architecture
 
@@ -25,7 +25,7 @@ flowchart LR
 
     DM -- "Backend Protocol<br/>contracts.py" --> BE
 
-    subgraph Back["Backend (Shambu)"]
+    subgraph Back["Backend"]
         BE["actions.py"]
         VAL["validator.py"]
         ST["store.py"]
@@ -134,7 +134,7 @@ Any exception inside `handle()` becomes a `FAILED` reply; the app never returns 
 | NLU | Hand-written regex rules + entity extractors | Deterministic and explainable; lab IDs (`HPLC-2`, `M-03`, `S-101`) are highly structured, so ML adds risk without benefit. No training data needed. |
 | Dialogue management | Frame/slot filling with an explicit `Task` and per-session `DialogueState` | Directly supports "never re-ask", corrections, pronouns and confirmation; easy to trace turn by turn. |
 | Session storage | In-memory LRU (`SessionStore`, 1000 sessions) | Sufficient for a coursework demo; swap for Redis if it ever needs to survive restarts. |
-| Backend coupling | `typing.Protocol` (`Backend`) | Shambu and the stub can implement it independently with no shared base class. |
+| Backend coupling | `typing.Protocol` (`Backend`) | the stub can implement it independently with no shared base class. |
 | Result honesty | `ActionStatus` enum + `ActionResult`; reply status chosen in `Responder` only | Prevents ever claiming success for a simulated, blocked or failed write. |
 | Persistence | JSON files (backend side) | Matches the project brief; chat layer holds no lab data. |
 | Errors | Flask error handlers return JSON; `handle()` catches everything | "App never crashes" requirement. |
