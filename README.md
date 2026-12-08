@@ -22,6 +22,7 @@ It keeps context across turns ("it" means the last instrument), asks for missing
 src/
   app.py               Flask app factory, JSON error handlers, backend selection
   routes.py            /chat, /health, /reset
+  audit.py report.py   audit log; chat page, /calibration-report and /audit
   dialogue.py          SessionStore, DialogueState, DialogueManager
   nlu.py               Rule/regex intent + entity extraction (12 intents)
   responder.py         Reply text and honest status labels
@@ -34,6 +35,14 @@ scripts/
   demo_usecases.py     Runs 5 demo conversations and prints transcripts
   seed_data.py         Rewrites data/*.json from the built-in seed in store.py
   metrics.py           Intent/entity accuracy, scenario pass rate, honesty, latency
+  build_report_pdf.py  Builds docs/final_report.pdf from docs/final_report.md
+web/index.html         Chat page served at GET /
+docs/
+  architecture.md      Diagrams, request flow, design decisions
+  use_cases.md         Five use-case transcripts
+  quality_and_limitations.md  What is tested, results, known gaps
+  metrics_results.md   Last run of scripts/metrics.py
+  final_report.md      Written report (PDF alongside it)
 tests/
   test_*.py            NLU, scenarios, multi-turn, negatives, backend contract
   data/                Labelled utterances and gold entities for metrics
@@ -43,10 +52,6 @@ data/
   methods.json         Methods (id, name, instrument_type, description, duration_minutes)
   calibrations.json    Calibration records (instrument_id, performed_on, valid_until, valid_days)
   runs.json            Booked and cancelled runs
-docs/
-  architecture.md      Diagrams, request flow, design decisions
-  quality_and_limitations.md  What is tested, results, known gaps
-  metrics_results.md   Last run of scripts/metrics.py
 ```
 
 The real backend is `store.py`, `validator.py`, and `actions.py`. It implements the `Backend` protocol in `contracts.py`. The default is still the dev stub; set `CALIBGUARD_BACKEND=real` to use the JSON store. Writes go through the validator again at save time, and a run is saved only when the result is `SUCCESS`.
@@ -61,7 +66,7 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-python -m src.app            # http://127.0.0.1:5000  (stub backend)
+python -m src.app            # http://127.0.0.1:5000/  (chat page, stub backend)
 # or
 flask --app src.app:create_app run
 ```
@@ -86,7 +91,7 @@ Environment variables:
 |---|---|---|
 | `CALIBGUARD_BACKEND` | `stub` | `stub` = in-memory dev backend (writes SIMULATED). `real` = imports `src/actions.py` and calls `create_backend()` |
 | `CALIBGUARD_DATA_DIR` | `data` | Folder for the JSON files when the real backend is on |
-| `CALIBGUARD_AUDIT_FILE` | `<data dir>/audit.jsonl` | Used only if `src/audit.py` is present. A failed audit does not undo the booking |
+| `CALIBGUARD_AUDIT_FILE` | `<data dir>/audit.jsonl` | Append-only JSONL written by the real backend after each write. A failed audit does not undo the booking |
 | `HOST` | `127.0.0.1` | Bind address |
 | `PORT` | `5000` | Port |
 | `LOG_LEVEL` | `INFO` | Logging level |
@@ -98,6 +103,9 @@ Environment variables:
 | `POST /chat` | `{"session_id": "abc", "message": "Is GC-1 calibrated?"}` | `{reply, status, session_id}` |
 | `GET /health` | none | `{status: "ok", service, backend, sessions}` |
 | `POST /reset` | `{"session_id": "abc"}` (omit to reset everything) | `{reply, status: "INFO", session_id}` |
+| `GET /` | none | chat web page |
+| `GET /calibration-report` | query `days` (default 30), `format=csv` optional | calibration state of every instrument |
+| `GET /audit` | query `limit` (default 50), `action`, `status` | audit log of writes (real backend) |
 
 `session_id` is optional on the first message; the server generates one, and the client should reuse it. Messages are limited to 1000 characters. Errors come back as JSON with HTTP 400/404/405/500, never HTML.
 
@@ -166,4 +174,13 @@ Rules the validator applies, in order: the instrument and method must exist, the
 
 ## Docs
 
-See [docs/architecture.md](docs/architecture.md) for the architecture, request flow and technology decisions, [docs/quality_and_limitations.md](docs/quality_and_limitations.md) for tests and known gaps, and [docs/metrics_results.md](docs/metrics_results.md) for the latest metrics run.
+See [docs/architecture.md](docs/architecture.md) for the architecture, request flow and technology decisions, [docs/use_cases.md](docs/use_cases.md) for the five use cases, [docs/quality_and_limitations.md](docs/quality_and_limitations.md) for tests and known gaps, [docs/metrics_results.md](docs/metrics_results.md) for the latest metrics run, and [docs/final_report.pdf](docs/final_report.pdf) for the written report.
+
+## Team (Group 51)
+
+| Member | Part |
+|---|---|
+| VasuDeven | Flask API, NLU, dialogue manager, responder, contracts, architecture |
+| Shambu | JSON store, validator, actions, synthetic lab data |
+| Raj | Scenario, negative and multi-turn tests, metrics, quality checks, limitations |
+| Akshay | Audit log, calibration report endpoint, chat web page, use cases, README, final report |

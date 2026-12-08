@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CalibGuard Chat</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1c2430; --mut:#667085; --line:#e4e7ec; --me:#e8f0fe; --accent:#2457d6; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#14171c; --card:#1c2128; --ink:#e6e9ee; --mut:#98a2b3; --line:#2b323c; --me:#1f2f52; --accent:#7aa2ff; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 16px; border-bottom:1px solid var(--line); background:var(--card); display:flex; gap:12px; align-items:center; }
+  header h1 { font-size:17px; margin:0; flex:1; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:6px 12px; cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+  main { display:grid; grid-template-columns: 1fr 300px; gap:16px; max-width:1100px; margin:16px auto; padding:0 16px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  #log { height:60vh; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .msg { max-width:85%; padding:9px 12px; border-radius:12px; border:1px solid var(--line); white-space:pre-wrap; word-wrap:break-word; }
+  .me { align-self:flex-end; background:var(--me); }
+  .bot { align-self:flex-start; }
+  .badge { display:inline-block; font-size:11px; font-weight:600; padding:1px 8px; border-radius:99px; margin-bottom:4px; color:#fff; }
+  .SUCCESS{background:#1a7f37} .SIMULATED{background:#8250df} .FAILED{background:#cf222e} .PENDING_APPROVAL{background:#bf8700}
+  .BLOCKED{background:#d1242f} .CLARIFY{background:#0969da} .INFO{background:#57606a}
+  form { display:flex; gap:8px; padding:12px; border-top:1px solid var(--line); }
+  input[type=text] { flex:1; font:inherit; padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+  .chips { padding:0 12px 12px; display:flex; gap:6px; flex-wrap:wrap; }
+  .chips button { font-size:12px; padding:3px 10px; border-radius:99px; color:var(--mut); }
+  aside h2 { font-size:14px; margin:0; padding:12px 14px; border-bottom:1px solid var(--line); }
+  #report { padding:8px 14px 14px; font-size:13px; }
+  .row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); gap:8px; }
+  .state { font-weight:600; } .VALID{color:#1a7f37} .EXPIRING_SOON{color:#bf8700} .EXPIRED,.NONE{color:#d1242f}
+</style>
+</head>
+<body>
+<header>
+  <h1>CalibGuard <span style="color:var(--mut);font-weight:400">calibration &amp; run coordinator</span></h1>
+  <button id="reset" title="Forget this conversation">New chat</button>
+</header>
+<main>
+  <section class="panel">
+    <div id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form id="form">
+      <input type="text" id="input" placeholder="e.g. Is GC-1 calibrated?" autocomplete="off" aria-label="Message">
+      <button class="primary" type="submit">Send</button>
+    </form>
+  </section>
+  <aside class="panel">
+    <h2>Calibration status <button id="refresh" style="float:right;padding:1px 8px;font-size:12px">Refresh</button></h2>
+    <div id="report">Loading...</div>
+  </aside>
+</main>
+<script>
+(function () {
+  var log = document.getElementById('log'), input = document.getElementById('input');
+  var EXAMPLES = ['Is GC-1 calibrated?', 'Can it run M-03?', 'Book HPLC-1 for M-01 on S-101 tomorrow 10am',
+                  'Schedule M-01 on HPLC-2 for S-102 tomorrow 2pm', 'Log a new calibration for UV-1, valid 90 days',
+                  'List instruments', 'yes', 'no'];
+  var sid = null;
+  try { sid = sessionStorage.getItem('cg_sid'); } catch (e) {}
+  if (!sid) { sid = 'web-' + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('cg_sid', sid); } catch (e) {} }
+
+  function add(text, who, status) {
+    var d = document.createElement('div'); d.className = 'msg ' + who;
+    if (status) { var b = document.createElement('div'); b.className = 'badge ' + status; b.textContent = status; d.appendChild(b); d.appendChild(document.createElement('br')); }
+    d.appendChild(document.createTextNode(text));          // textContent semantics: no HTML injection
+    log.appendChild(d); log.scrollTop = log.scrollHeight;
+  }
+  async function send(text) {
+    text = (text || '').trim(); if (!text) return;
+    add(text, 'me'); input.value = '';
+    try {
+      var r = await fetch('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                     body: JSON.stringify({ session_id: sid, message: text }) });
+      var j = await r.json();
+      add(j.reply || 'No reply.', 'bot', j.status || 'FAILED');
+    } catch (e) { add('Could not reach the server.', 'bot', 'FAILED'); }
+    loadReport();
+  }
+  async function loadReport() {
+    var box = document.getElementById('report');
+    try {
+      var j = await (await fetch('/calibration-report')).json();
+      box.textContent = '';
+      j.instruments.forEach(function (i) {
+        var row = document.createElement('div'); row.className = 'row';
+        var l = document.createElement('span'); l.textContent = i.instrument_id;
+        var s = document.createElement('span'); s.className = 'state ' + i.state;
+        s.textContent = i.state.replace('_', ' ') + (i.valid_until ? ' · ' + i.valid_until : '');
+        row.appendChild(l); row.appendChild(s); box.appendChild(row);
+      });
+    } catch (e) { box.textContent = 'Report unavailable.'; }
+  }
+  document.getElementById('form').addEventListener('submit', function (e) { e.preventDefault(); send(input.value); });
+  document.getElementById('refresh').addEventListener('click', loadReport);
+  document.getElementById('reset').addEventListener('click', async function () {
+    try { await fetch('/reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: sid }) }); } catch (e) {}
+    log.textContent = ''; add('New conversation started. Say "help" to see what I can do.', 'bot', 'INFO');
+  });
+  var chips = document.getElementById('chips');
+  EXAMPLES.forEach(function (t) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = function () { send(t); }; chips.appendChild(b); });
+  add('Hi! I coordinate instrument calibration and sample runs. Say "help" for examples.', 'bot', 'INFO');
+  loadReport();
+})();
+</script>
+</body>
+</html>
