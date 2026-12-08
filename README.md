@@ -26,14 +26,23 @@ src/
   nlu.py               Rule/regex intent + entity extraction (12 intents)
   responder.py         Reply text and honest status labels
   contracts.py         Backend Protocol, ActionResult, Violation (the backend boundary)
+  store.py             JSON files under data/, atomic writes, built-in synthetic seed
+  validator.py         Blocks expired, missing, or incompatible runs; warns when calibration expires within 7 days
+  actions.py           Real backend. create_backend() is what the app calls for CALIBGUARD_BACKEND=real
   dev_stub_backend.py  In-memory backend; writes are SIMULATED
 scripts/
   demo_usecases.py     Runs 5 demo conversations and prints transcripts
+  seed_data.py         Rewrites data/*.json from the built-in seed in store.py
+data/
+  instruments.json     Instruments (id, name, type, location)
+  methods.json         Methods (id, name, instrument_type, description, duration_minutes)
+  calibrations.json    Calibration records (instrument_id, performed_on, valid_until, valid_days)
+  runs.json            Booked and cancelled runs
 docs/
   architecture.md      Diagrams, request flow, design decisions
 ```
 
-The real backend (`store.py`, `validator.py`, `actions.py`) plugs in through `contracts.py`. Until it lands, the dev stub is used.
+The real backend is `store.py`, `validator.py`, and `actions.py`. It implements the `Backend` protocol in `contracts.py`. The default is still the dev stub; set `CALIBGUARD_BACKEND=real` to use the JSON store. Writes go through the validator again at save time, and a run is saved only when the result is `SUCCESS`.
 
 ## Setup
 
@@ -45,16 +54,32 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-python -m src.app            # http://127.0.0.1:5000
+python -m src.app            # http://127.0.0.1:5000  (stub backend)
 # or
 flask --app src.app:create_app run
 ```
+
+Real backend (reads and writes `data/*.json`):
+
+```bash
+CALIBGUARD_BACKEND=real python -m src.app
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:CALIBGUARD_BACKEND = "real"; python -m src.app
+```
+
+`GET /health` then reports `"backend": "real"`. A confirmed booking returns status `SUCCESS` and is appended to `data/runs.json`.
 
 Environment variables:
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `CALIBGUARD_BACKEND` | `stub` | `stub` = in-memory dev backend (writes SIMULATED). `real` = imports `src/actions.py` and calls `create_backend()` |
+| `CALIBGUARD_DATA_DIR` | `data` | Folder for the JSON files when the real backend is on |
+| `CALIBGUARD_AUDIT_FILE` | `<data dir>/audit.jsonl` | Used only if `src/audit.py` is present. A failed audit does not undo the booking |
 | `HOST` | `127.0.0.1` | Bind address |
 | `PORT` | `5000` | Port |
 | `LOG_LEVEL` | `INFO` | Logging level |
@@ -96,7 +121,28 @@ python scripts/demo_usecases.py
 
 Runs five use cases through the HTTP layer (no server needed): a successful booking, a run blocked by expired calibration, multi-turn context, clarification of a missing or ambiguous instrument, and logging a calibration.
 
-Stub seed data: HPLC-1 and GC-1 are calibrated, HPLC-2 is expired, UV-1 has no calibration on record.
+Stub seed data: HPLC-1 and GC-1 are calibrated, HPLC-2 is expired, UV-1 has no calibration on record. The demo uses the stub, not the JSON files.
+
+## Lab data
+
+With `CALIBGUARD_BACKEND=real`, the store keeps one JSON file per collection. If a file is missing, `Store` creates it from the built-in seed. To put that seed back (this overwrites the files):
+
+```bash
+python scripts/seed_data.py --dir data
+```
+
+The built-in seed is the original demo set: HPLC-1, HPLC-2, GC-1, and UV-1; methods M-01 through M-04; HPLC-1 and GC-1 calibrated, HPLC-2 expired, UV-1 with no calibration; `runs.json` empty. Dates are relative to the day the seed runs.
+
+The files in `data/` right now are a larger working set, added on top of that seed:
+
+| File | Records |
+|---|---|
+| `instruments.json` | HPLC-1, HPLC-2, HPLC-3 (Lab A), HPLC-4 (Lab D), GC-1, GC-2 (Lab B), UV-1, UV-2 (Lab C) |
+| `methods.json` | M-01–M-02 and M-05–M-06 (HPLC), M-03 and M-07 (GC), M-04 and M-08 (UV) |
+| `calibrations.json` | HPLC-1 valid until 2027-02-06 (an older expired record is kept too), HPLC-3 valid until 2027-03-01, HPLC-4 expires 2026-12-15, GC-1 valid until 2027-05-27, UV-2 valid until 2027-11-20. HPLC-2 and GC-2 are expired. UV-1 has none |
+| `runs.json` | R-001–R-006 and R-008 are `BOOKED`. R-007 is `CANCELLED`. Booked times on the same instrument do not overlap |
+
+Rules the validator applies, in order: the instrument and method must exist, the instrument type must match the method, a calibration must exist and still be valid on the run date, a calibration that expires within 7 days of the run is a warning only, the start must not be in the past, and the instrument must not already be booked across that method's duration.
 
 ## Docs
 

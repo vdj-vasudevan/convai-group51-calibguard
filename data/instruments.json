@@ -1,0 +1,50 @@
+[
+    {
+        "id":  "HPLC-1",
+        "name":  "HPLC System 1",
+        "type":  "HPLC",
+        "location":  "Lab A"
+    },
+    {
+        "id":  "HPLC-2",
+        "name":  "HPLC System 2",
+        "type":  "HPLC",
+        "location":  "Lab A"
+    },
+    {
+        "id":  "HPLC-3",
+        "name":  "HPLC System 3",
+        "type":  "HPLC",
+        "location":  "Lab A"
+    },
+    {
+        "id":  "HPLC-4",
+        "name":  "HPLC System 4",
+        "type":  "HPLC",
+        "location":  "Lab D"
+    },
+    {
+        "id":  "GC-1",
+        "name":  "Gas Chromatograph 1",
+        "type":  "GC",
+        "location":  "Lab B"
+    },
+    {
+        "id":  "GC-2",
+        "name":  "Gas Chromatograph 2",
+        "type":  "GC",
+        "location":  "Lab B"
+    },
+    {
+        "id":  "UV-1",
+        "name":  "UV-Vis Spectrophotometer",
+        "type":  "UV",
+        "location":  "Lab C"
+    },
+    {
+        "id":  "UV-2",
+        "name":  "UV-Vis Spectrophotometer 2",
+        "type":  "UV",
+        "location":  "Lab C"
+    }
+]

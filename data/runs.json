@@ -1,0 +1,66 @@
+[
+    {
+        "run_id":  "R-001",
+        "instrument_id":  "HPLC-1",
+        "method_id":  "M-01",
+        "sample_id":  "S-101",
+        "start":  "2026-12-09T10:00",
+        "status":  "BOOKED"
+    },
+    {
+        "run_id":  "R-002",
+        "instrument_id":  "HPLC-1",
+        "method_id":  "M-02",
+        "sample_id":  "S-102",
+        "start":  "2026-12-09T14:00",
+        "status":  "BOOKED"
+    },
+    {
+        "run_id":  "R-003",
+        "instrument_id":  "GC-1",
+        "method_id":  "M-03",
+        "sample_id":  "S-201",
+        "start":  "2026-12-10T09:00",
+        "status":  "BOOKED"
+    },
+    {
+        "run_id":  "R-004",
+        "instrument_id":  "HPLC-3",
+        "method_id":  "M-05",
+        "sample_id":  "S-301",
+        "start":  "2026-12-11T11:00",
+        "status":  "BOOKED"
+    },
+    {
+        "run_id":  "R-005",
+        "instrument_id":  "UV-2",
+        "method_id":  "M-08",
+        "sample_id":  "S-401",
+        "start":  "2026-12-12T15:00",
+        "status":  "BOOKED"
+    },
+    {
+        "run_id":  "R-006",
+        "instrument_id":  "HPLC-4",
+        "method_id":  "M-06",
+        "sample_id":  "S-501",
+        "start":  "2026-12-10T13:00",
+        "status":  "BOOKED"
+    },
+    {
+        "run_id":  "R-007",
+        "instrument_id":  "HPLC-1",
+        "method_id":  "M-01",
+        "sample_id":  "S-103",
+        "start":  "2026-12-08T08:00",
+        "status":  "CANCELLED"
+    },
+    {
+        "run_id":  "R-008",
+        "instrument_id":  "GC-1",
+        "method_id":  "M-07",
+        "sample_id":  "S-202",
+        "start":  "2026-12-10T13:30",
+        "status":  "BOOKED"
+    }
+]
