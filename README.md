@@ -33,6 +33,11 @@ src/
 scripts/
   demo_usecases.py     Runs 5 demo conversations and prints transcripts
   seed_data.py         Rewrites data/*.json from the built-in seed in store.py
+  metrics.py           Intent/entity accuracy, scenario pass rate, honesty, latency
+tests/
+  test_*.py            NLU, scenarios, multi-turn, negatives, backend contract
+  data/                Labelled utterances and gold entities for metrics
+pytest.ini             pytest: tests/ on the path, quiet by default
 data/
   instruments.json     Instruments (id, name, type, location)
   methods.json         Methods (id, name, instrument_type, description, duration_minutes)
@@ -40,6 +45,8 @@ data/
   runs.json            Booked and cancelled runs
 docs/
   architecture.md      Diagrams, request flow, design decisions
+  quality_and_limitations.md  What is tested, results, known gaps
+  metrics_results.md   Last run of scripts/metrics.py
 ```
 
 The real backend is `store.py`, `validator.py`, and `actions.py`. It implements the `Backend` protocol in `contracts.py`. The default is still the dev stub; set `CALIBGUARD_BACKEND=real` to use the JSON store. Writes go through the validator again at save time, and a run is saved only when the result is `SUCCESS`.
@@ -123,6 +130,19 @@ Runs five use cases through the HTTP layer (no server needed): a successful book
 
 Stub seed data: HPLC-1 and GC-1 are calibrated, HPLC-2 is expired, UV-1 has no calibration on record. The demo uses the stub, not the JSON files.
 
+## Tests and metrics
+
+After `pip install -r requirements.txt` (Flask and pytest):
+
+```bash
+pytest
+python scripts/metrics.py
+```
+
+`pytest` runs the suite twice where it talks to a backend: once against the in-memory stub (`SIMULATED` writes) and once against `src/actions.py` (`SUCCESS` writes, JSON files in a temp dir). `python scripts/metrics.py` prints intent/entity accuracy, use-case pass rate, the honesty check, and latency, then writes `docs/metrics_results.md`.
+
+See [docs/quality_and_limitations.md](docs/quality_and_limitations.md) for what each file covers.
+
 ## Lab data
 
 With `CALIBGUARD_BACKEND=real`, the store keeps one JSON file per collection. If a file is missing, `Store` creates it from the built-in seed. To put that seed back (this overwrites the files):
@@ -146,4 +166,4 @@ Rules the validator applies, in order: the instrument and method must exist, the
 
 ## Docs
 
-See [docs/architecture.md](docs/architecture.md) for the architecture, request flow and technology decisions.
+See [docs/architecture.md](docs/architecture.md) for the architecture, request flow and technology decisions, [docs/quality_and_limitations.md](docs/quality_and_limitations.md) for tests and known gaps, and [docs/metrics_results.md](docs/metrics_results.md) for the latest metrics run.
