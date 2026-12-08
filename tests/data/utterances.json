@@ -1,0 +1,338 @@
+[
+ {
+  "text": "Book HPLC-1 for M-01 on S-101 tomorrow 10am",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "Schedule a run",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "I want to run M-02 on HPLC-1",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "reserve GC-1 for sample S-200",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "Please schedule method M-03 on GC-1 for S-300 on 2026-12-10 09:00",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "set up a run for S-150",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "queue M-04 on UV-1 tomorrow",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "run M-01 on HPLC-2 for S-151 next monday at 2pm",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "need to start a run on HPLC-1",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "arrange a run of M-02 for sample S-160 on Friday",
+  "intent": "schedule_run"
+ },
+ {
+  "text": "Is GC-1 calibrated?",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "When does HPLC-2 calibration expire?",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "Is UV-1 still valid?",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "check calibration for HPLC-1",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "what is the calibration status of GC-1",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "is hplc 2 in date",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "Has GC-1 expired?",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "show me GC-1's calibration",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "is it calibrated?",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "calibration due date for UV-1",
+  "intent": "check_calibration"
+ },
+ {
+  "text": "Can it run M-03?",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "Is GC-1 compatible with M-01?",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "Can HPLC-1 handle M-02",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "Does UV-1 support M-04",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "can hplc 2 run m1",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "is M-03 suitable for GC-1",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "And can it run M-01?",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "will GC-1 work with M-02",
+  "intent": "check_compatibility"
+ },
+ {
+  "text": "What does M-03 require?",
+  "intent": "method_requirements"
+ },
+ {
+  "text": "Which instruments can run M-01?",
+  "intent": "method_requirements"
+ },
+ {
+  "text": "what does m2 need",
+  "intent": "method_requirements"
+ },
+ {
+  "text": "requirements for M-04",
+  "intent": "method_requirements"
+ },
+ {
+  "text": "tell me about M-01",
+  "intent": "method_requirements"
+ },
+ {
+  "text": "what is M-02?",
+  "intent": "method_requirements"
+ },
+ {
+  "text": "List instruments",
+  "intent": "list_instruments"
+ },
+ {
+  "text": "show all instruments",
+  "intent": "list_instruments"
+ },
+ {
+  "text": "which instruments do we have",
+  "intent": "list_instruments"
+ },
+ {
+  "text": "what equipment is available",
+  "intent": "list_instruments"
+ },
+ {
+  "text": "list all machines",
+  "intent": "list_instruments"
+ },
+ {
+  "text": "Log a new calibration for UV-1, valid for 90 days",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "I just calibrated GC-1",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "Record calibration done for HPLC-1 today",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "register a new calibration for hplc 2 valid 180 days",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "UV-1 calibration completed yesterday, good for 60 days",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "add calibration for GC-1",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "we calibrated HPLC-1 this morning",
+  "intent": "log_calibration"
+ },
+ {
+  "text": "Cancel run R-001",
+  "intent": "cancel_run"
+ },
+ {
+  "text": "cancel R-002",
+  "intent": "cancel_run"
+ },
+ {
+  "text": "please cancel booking R-010",
+  "intent": "cancel_run"
+ },
+ {
+  "text": "delete run R-003",
+  "intent": "cancel_run"
+ },
+ {
+  "text": "unbook R-004",
+  "intent": "cancel_run"
+ },
+ {
+  "text": "Status of R-001",
+  "intent": "run_status"
+ },
+ {
+  "text": "what's the status of run R-003",
+  "intent": "run_status"
+ },
+ {
+  "text": "how is R-005",
+  "intent": "run_status"
+ },
+ {
+  "text": "where is run R-006",
+  "intent": "run_status"
+ },
+ {
+  "text": "R-007",
+  "intent": "run_status"
+ },
+ {
+  "text": "progress of R-008",
+  "intent": "run_status"
+ },
+ {
+  "text": "help",
+  "intent": "help"
+ },
+ {
+  "text": "hello",
+  "intent": "help"
+ },
+ {
+  "text": "hi there",
+  "intent": "help"
+ },
+ {
+  "text": "what can you do",
+  "intent": "help"
+ },
+ {
+  "text": "how does this work",
+  "intent": "help"
+ },
+ {
+  "text": "yes",
+  "intent": "confirm"
+ },
+ {
+  "text": "Yes please",
+  "intent": "confirm"
+ },
+ {
+  "text": "go ahead",
+  "intent": "confirm"
+ },
+ {
+  "text": "ok",
+  "intent": "confirm"
+ },
+ {
+  "text": "sure",
+  "intent": "confirm"
+ },
+ {
+  "text": "confirm",
+  "intent": "confirm"
+ },
+ {
+  "text": "yep",
+  "intent": "confirm"
+ },
+ {
+  "text": "do it",
+  "intent": "confirm"
+ },
+ {
+  "text": "looks good",
+  "intent": "confirm"
+ },
+ {
+  "text": "no",
+  "intent": "deny"
+ },
+ {
+  "text": "nope",
+  "intent": "deny"
+ },
+ {
+  "text": "never mind",
+  "intent": "deny"
+ },
+ {
+  "text": "cancel that",
+  "intent": "deny"
+ },
+ {
+  "text": "don't",
+  "intent": "deny"
+ },
+ {
+  "text": "stop",
+  "intent": "deny"
+ },
+ {
+  "text": "nah",
+  "intent": "deny"
+ },
+ {
+  "text": "forget it",
+  "intent": "deny"
+ },
+ {
+  "text": "asdf qwerty",
+  "intent": "unknown"
+ },
+ {
+  "text": "what is the weather",
+  "intent": "unknown"
+ },
+ {
+  "text": "tell me a joke",
+  "intent": "unknown"
+ },
+ {
+  "text": "banana",
+  "intent": "unknown"
+ },
+ {
+  "text": "2+2",
+  "intent": "unknown"
+ }
+]

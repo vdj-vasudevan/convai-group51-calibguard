@@ -1,0 +1,106 @@
+[
+ {
+  "text": "Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am",
+  "entities": {
+   "instrument_id": "HPLC-1",
+   "method_id": "M-01",
+   "sample_id": "S-101",
+   "date": "2026-12-04",
+   "time": "10:00"
+  }
+ },
+ {
+  "text": "hplc 2",
+  "entities": {
+   "instrument_id": "HPLC-2"
+  }
+ },
+ {
+  "text": "Schedule m3 on gc1 for sample 205 on 2026-12-10 14:00",
+  "entities": {
+   "instrument_id": "GC-1",
+   "method_id": "M-03",
+   "sample_id": "S-205",
+   "date": "2026-12-10",
+   "time": "14:00"
+  }
+ },
+ {
+  "text": "cancel run R-12",
+  "entities": {
+   "run_id": "R-012"
+  }
+ },
+ {
+  "text": "Log calibration for UV-1 valid for 90 days",
+  "entities": {
+   "instrument_id": "UV-1",
+   "valid_days": 90
+  }
+ },
+ {
+  "text": "next monday 9:30",
+  "entities": {
+   "date": "2026-12-07",
+   "time": "09:30"
+  }
+ },
+ {
+  "text": "5 Dec 2026 at 3pm",
+  "entities": {
+   "date": "2026-12-05",
+   "time": "15:00"
+  }
+ },
+ {
+  "text": "day after tomorrow at noon",
+  "entities": {
+   "date": "2026-12-05",
+   "time": "12:00"
+  }
+ },
+ {
+  "text": "run M-02 on HPLC-1 for S-77 in 2 days at 8am",
+  "entities": {
+   "instrument_id": "HPLC-1",
+   "method_id": "M-02",
+   "sample_id": "S-077",
+   "date": "2026-12-05",
+   "time": "08:00"
+  }
+ },
+ {
+  "text": "use HPLC for M-01",
+  "entities": {
+   "instrument_family": "HPLC",
+   "method_id": "M-01"
+  }
+ },
+ {
+  "text": "2026-12-05 14:00",
+  "entities": {
+   "date": "2026-12-05",
+   "time": "14:00"
+  }
+ },
+ {
+  "text": "status of R-001",
+  "entities": {
+   "run_id": "R-001"
+  }
+ },
+ {
+  "text": "is GC-1 valid for 30 days",
+  "entities": {
+   "instrument_id": "GC-1"
+  }
+ },
+ {
+  "text": "book uv 1 for m4 at 16:45",
+  "entities": {
+   "instrument_id": "UV-1",
+   "method_id": "M-04",
+   "time": "16:45"
+  }
+ }
+]
