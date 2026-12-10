@@ -5,3 +5,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.egg-info/
+
+# runtime data written by the real backend
+data/*.json
+data/*.jsonl

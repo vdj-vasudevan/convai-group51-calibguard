@@ -55,9 +55,8 @@ Backend / rules
 ## 4. Screenshot checklist (capture these for the report)
 
 Start the app (`python -m src.app`, real backend: `CALIBGUARD_BACKEND=real python -m src.app`).
-Until Member 4's `src/report.py` is in the repo there is no chat page, `/calibration-report`, or `/audit`;
-capture 1–6 from `python scripts/demo_usecases.py` (or curl against `/chat`) and 9 from the terminal.
-When the UI exists, open `http://127.0.0.1:5000/` and save images in `docs/screenshots/`.
+Open the chat page at `http://127.0.0.1:5000/` (on macOS use `PORT=5001`) and save images in `docs/screenshots/`.
+Shots 8 needs a confirmed booking on the real backend first, otherwise `/audit` is empty.
 
 | # | Screenshot | Messages to type |
 |---|---|---|
