@@ -85,7 +85,7 @@ These numbers are optimistic: the labelled utterances were written by the team t
 
 | Member | Share | Contribution |
 |---|---|---|
-| VasuDeven | 30% | Flask /chat API, NLU, dialogue manager, responder, contracts, architecture, coordination |
-| Shambu | 30% | JSON data model and store, validator, action layer, synthetic lab data |
-| Raj | 20% | Scenario, negative and multi-turn tests, metrics, quality checks, screenshots, limitations |
-| Akshay | 20% | Audit log, calibration report endpoint, chat web page, use cases, README, this report |
+| VasuDeven | 25% | Flask /chat API, NLU, dialogue manager, responder, contracts, architecture, coordination |
+| Shambu | 25% | JSON data model and store, validator, action layer, synthetic lab data |
+| Raj | 25% | Scenario, negative and multi-turn tests, metrics, quality checks, screenshots, limitations |
+| Akshay | 25% | Audit log, calibration report endpoint, chat web page, use cases, README, this report |
