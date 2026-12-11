@@ -1,0 +1,497 @@
+{
+  "generated": "2026-12-11T10:47",
+  "results": [
+    {
+      "id": "T01",
+      "type": "scenario",
+      "title": "UC1 book a run, all checks pass",
+      "expected": [
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "actual": [
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-101 starting Sat 2026-12-12 10:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "SUCCESS",
+          "reply": "Done: M-01 on HPLC-1 for sample S-101 at Sat 2026-12-12 10:00 booked. Run ID: R-001.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "type": "scenario",
+      "title": "UC2 blocked by expired calibration",
+      "expected": [
+        "BLOCKED"
+      ],
+      "actual": [
+        "BLOCKED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Schedule M-01 on HPLC-2 for sample S-102 tomorrow 2pm",
+          "status": "BLOCKED",
+          "reply": "I can't schedule M-01 on HPLC-2 for S-102 at Sat 2026-12-12 14:00. It is BLOCKED:\n  - [CALIBRATION_EXPIRED] HPLC-2 calibration expired on 2026-11-11 (30 days ago).\nThese instruments pass all checks for M-01: HPLC-1. Say e.g. \"use HPLC-1\" to switch.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "type": "scenario",
+      "title": "UC2 recover: switch instrument, details kept",
+      "expected": [
+        "BLOCKED",
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "actual": [
+        "BLOCKED",
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Schedule M-01 on HPLC-2 for sample S-102 tomorrow 2pm",
+          "status": "BLOCKED",
+          "reply": "I can't schedule M-01 on HPLC-2 for S-102 at Sat 2026-12-12 14:00. It is BLOCKED:\n  - [CALIBRATION_EXPIRED] HPLC-2 calibration expired on 2026-11-11 (30 days ago).\nThese instruments pass all checks for M-01: HPLC-1. Say e.g. \"use HPLC-1\" to switch.",
+          "http": 200
+        },
+        {
+          "user": "use HPLC-1 instead",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-102 starting Sat 2026-12-12 14:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "SUCCESS",
+          "reply": "Done: M-01 on HPLC-1 for sample S-102 at Sat 2026-12-12 14:00 booked. Run ID: R-001.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "type": "multi-turn",
+      "title": "UC3 pronoun 'it' resolves to GC-1",
+      "expected": [
+        "INFO",
+        "INFO"
+      ],
+      "actual": [
+        "INFO",
+        "INFO"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Is GC-1 calibrated?",
+          "status": "INFO",
+          "reply": "GC-1 (Gas Chromatograph 1) is calibrated: last calibrated 2026-12-01, valid until 2027-05-30 (170 days left).",
+          "http": 200
+        },
+        {
+          "user": "Can it run M-03?",
+          "status": "INFO",
+          "reply": "Yes. GC-1 is compatible with M-03 (Residual solvents) and its calibration is valid until 2027-05-30.\nSay \"book it\" if you want to schedule M-03 on GC-1.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "type": "multi-turn",
+      "title": "UC4 ambiguity and missing slots, nothing re-asked",
+      "expected": [
+        "CLARIFY",
+        "CLARIFY",
+        "CLARIFY",
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "actual": [
+        "CLARIFY",
+        "CLARIFY",
+        "CLARIFY",
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Schedule a run",
+          "status": "CLARIFY",
+          "reply": "I still need the instrument (e.g. HPLC-1), method (e.g. M-01), sample ID (e.g. S-101), date (e.g. tomorrow, 2026-12-05) and time (e.g. 10am, 14:00).",
+          "http": 200
+        },
+        {
+          "user": "I want to use HPLC for M-01 with sample S-103",
+          "status": "CLARIFY",
+          "reply": "Which HPLC do you mean: HPLC-1 or HPLC-2?",
+          "http": 200
+        },
+        {
+          "user": "HPLC-1",
+          "status": "CLARIFY",
+          "reply": "So far I have method M-01, sample ID S-103, instrument HPLC-1. I still need the date (e.g. tomorrow, 2026-12-05) and time (e.g. 10am, 14:00).",
+          "http": 200
+        },
+        {
+          "user": "tomorrow at 4pm",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-103 starting Sat 2026-12-12 16:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "SUCCESS",
+          "reply": "Done: M-01 on HPLC-1 for sample S-103 at Sat 2026-12-12 16:00 booked. Run ID: R-001.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "type": "scenario",
+      "title": "UC5 log a new calibration",
+      "expected": [
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "actual": [
+        "PENDING_APPROVAL",
+        "SUCCESS"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Log a new calibration for UV-1, valid for 90 days",
+          "status": "PENDING_APPROVAL",
+          "reply": "I'm ready to record a calibration for UV-1: performed 2026-12-11 (date defaulted to today), valid 90 days (until 2027-03-11).\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "SUCCESS",
+          "reply": "Done: calibration for UV-1 (90 days from 2026-12-11) logged.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "type": "scenario",
+      "title": "Incompatible instrument and method",
+      "expected": [
+        "BLOCKED"
+      ],
+      "actual": [
+        "BLOCKED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book GC-1 for M-01 on sample S-104 tomorrow 11am",
+          "status": "BLOCKED",
+          "reply": "I can't schedule M-01 on GC-1 for S-104 at Sat 2026-12-12 11:00. It is BLOCKED:\n  - [METHOD_INCOMPATIBLE] M-01 (Assay by HPLC) needs a HPLC instrument, but GC-1 is a GC.\nThese instruments pass all checks for M-01: HPLC-1. Say e.g. \"use HPLC-1\" to switch.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "type": "scenario",
+      "title": "Instrument never calibrated",
+      "expected": [
+        "BLOCKED"
+      ],
+      "actual": [
+        "BLOCKED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book UV-1 for M-04 on sample S-105 tomorrow 9am",
+          "status": "BLOCKED",
+          "reply": "I can't schedule M-04 on UV-1 for S-105 at Sat 2026-12-12 09:00. It is BLOCKED:\n  - [CALIBRATION_MISSING] UV-1 has no calibration on record.\nNo other instrument currently passes all checks for that method.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "type": "scenario",
+      "title": "Stub backend: write is SIMULATED, not SUCCESS",
+      "expected": [
+        "PENDING_APPROVAL",
+        "SIMULATED"
+      ],
+      "actual": [
+        "PENDING_APPROVAL",
+        "SIMULATED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-101 starting Sat 2026-12-12 10:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "SIMULATED",
+          "reply": "SIMULATED: I did NOT really book the run. This is a dry run (nothing was saved). It would have booked M-01 on HPLC-1 for sample S-101 at Sat 2026-12-12 10:00. Run ID: R-001.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N01",
+      "type": "negative",
+      "title": "Unknown instrument HPLC-9",
+      "expected": [
+        "CLARIFY"
+      ],
+      "actual": [
+        "CLARIFY"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-9 for M-01 on sample S-104 tomorrow 11am",
+          "status": "CLARIFY",
+          "reply": "I don't have instrument HPLC-9 on record. Known instruments: HPLC-1, HPLC-2, GC-1, UV-1. Which one did you mean?",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N02",
+      "type": "negative",
+      "title": "Gibberish input",
+      "expected": [
+        "CLARIFY"
+      ],
+      "actual": [
+        "CLARIFY"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "asdf qwerty zzz",
+          "status": "CLARIFY",
+          "reply": "Sorry, I didn't understand that. Say \"help\" to see what I can do, e.g. \"Is GC-1 calibrated?\" or \"Book HPLC-1 for M-01 on S-101 tomorrow 10am\".",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N03",
+      "type": "negative",
+      "title": "User declines at confirmation: nothing is booked",
+      "expected": [
+        "PENDING_APPROVAL",
+        "INFO"
+      ],
+      "actual": [
+        "PENDING_APPROVAL",
+        "INFO"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-101 starting Sat 2026-12-12 10:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "no",
+          "status": "INFO",
+          "reply": "Okay, I've dropped the booking. Nothing was changed.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N04",
+      "type": "negative",
+      "title": "Double booking the same slot",
+      "expected": [
+        "PENDING_APPROVAL",
+        "SUCCESS",
+        "BLOCKED"
+      ],
+      "actual": [
+        "PENDING_APPROVAL",
+        "SUCCESS",
+        "BLOCKED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-101 starting Sat 2026-12-12 10:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "SUCCESS",
+          "reply": "Done: M-01 on HPLC-1 for sample S-101 at Sat 2026-12-12 10:00 booked. Run ID: R-001.",
+          "http": 200
+        },
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-102 tomorrow 10am",
+          "status": "BLOCKED",
+          "reply": "I can't schedule M-01 on HPLC-1 for S-102 at Sat 2026-12-12 10:00. It is BLOCKED:\n  - [INSTRUMENT_BUSY] HPLC-1 is already booked 2026-12-12 10:00-12:00 (run R-001).\nNo other instrument currently passes all checks for that method.",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N05",
+      "type": "negative",
+      "title": "Backend unavailable: no false success",
+      "expected": [
+        "PENDING_APPROVAL",
+        "FAILED"
+      ],
+      "actual": [
+        "PENDING_APPROVAL",
+        "FAILED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am",
+          "status": "PENDING_APPROVAL",
+          "reply": "All checks passed. I'm ready to book M-01 on HPLC-1 for sample S-101 starting Sat 2026-12-12 10:00.\nConfirm? (yes / no)",
+          "http": 200
+        },
+        {
+          "user": "yes",
+          "status": "FAILED",
+          "reply": "Something went wrong talking to the lab system, so I did not do anything. Please try again in a moment. (RuntimeError)",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N06",
+      "type": "negative",
+      "title": "Run date in the past",
+      "expected": [
+        "CLARIFY"
+      ],
+      "actual": [
+        "CLARIFY"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Book HPLC-1 for method M-01 on sample S-101 on 2020-01-01 10:00",
+          "status": "CLARIFY",
+          "reply": "That date/time is in the past. Which future date and time should I use?",
+          "http": 200
+        }
+      ]
+    },
+    {
+      "id": "N07",
+      "type": "negative",
+      "title": "Empty message",
+      "expected": [
+        "HTTP 400 JSON FAILED"
+      ],
+      "actual": [
+        "HTTP 400 JSON FAILED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Empty message",
+          "status": "FAILED",
+          "reply": "`message` must be a non-empty string.",
+          "http": 400
+        }
+      ]
+    },
+    {
+      "id": "N08",
+      "type": "negative",
+      "title": "Malformed body (not JSON)",
+      "expected": [
+        "HTTP 400 JSON FAILED"
+      ],
+      "actual": [
+        "HTTP 400 JSON FAILED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Malformed body (not JSON)",
+          "status": "FAILED",
+          "reply": "Send a JSON body like {\"session_id\": \"abc\", \"message\": \"Is GC-1 calibrated?\"}.",
+          "http": 400
+        }
+      ]
+    },
+    {
+      "id": "N09",
+      "type": "negative",
+      "title": "Message over 1000 characters",
+      "expected": [
+        "HTTP 400 JSON FAILED"
+      ],
+      "actual": [
+        "HTTP 400 JSON FAILED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Message over 1000 characters",
+          "status": "FAILED",
+          "reply": "`message` is too long (max 1000 characters).",
+          "http": 400
+        }
+      ]
+    },
+    {
+      "id": "N10",
+      "type": "negative",
+      "title": "Unknown URL returns JSON, not HTML",
+      "expected": [
+        "HTTP 404 JSON FAILED"
+      ],
+      "actual": [
+        "HTTP 404 JSON FAILED"
+      ],
+      "result": "PASS",
+      "turns": [
+        {
+          "user": "Unknown URL returns JSON, not HTML",
+          "status": "FAILED",
+          "reply": "The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.",
+          "http": 404
+        }
+      ]
+    }
+  ]
+}

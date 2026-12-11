@@ -56,6 +56,14 @@ data/
 
 The real backend is `store.py`, `validator.py`, and `actions.py`. It implements the `Backend` protocol in `contracts.py`. The default is still the dev stub; set `CALIBGUARD_BACKEND=real` to use the JSON store. Writes go through the validator again at save time, and a run is saved only when the result is `SUCCESS`.
 
+## Prerequisites
+
+Python 3.11 or newer, `pip`, and a terminal. No database, API key, model download or internet access is needed at run time. A `.env.example` lists the optional environment variables (there are no secrets).
+
+## Dependency note
+
+`requirements.txt` has only what the app and tests need (`flask>=3.0`, `pytest>=8.0`). Building the report PDF additionally needs `reportlab` (`pip install reportlab`); screenshots were captured with Playwright. Neither is needed to run or test the app. Results in the report were produced with Python 3.11.5, Flask 3.0.0, Werkzeug 3.1.8 and pytest 9.2.0.
+
 ## Setup
 
 ```bash
@@ -66,7 +74,7 @@ pip install -r requirements.txt
 ## Run
 
 ```bash
-python -m src.app            # http://127.0.0.1:5000/  (chat page, stub backend)
+python -m src.app            # http://127.0.0.1:5000/  (chat page, stub backend; on macOS use PORT=5001)
 # or
 flask --app src.app:create_app run
 ```
@@ -138,6 +146,15 @@ Runs five use cases through the HTTP layer (no server needed): a successful book
 
 Stub seed data: HPLC-1 and GC-1 are calibrated, HPLC-2 is expired, UV-1 has no calibration on record. The demo uses the stub, not the JSON files.
 
+## Expected input and output
+
+| You type | You get |
+|---|---|
+| `Book HPLC-1 for method M-01 on sample S-101 tomorrow 10am` | `PENDING_APPROVAL` asking to confirm; after `yes`, `SUCCESS` with a run ID (`SIMULATED` on the stub) |
+| `Schedule M-01 on HPLC-2 for sample S-102 tomorrow 2pm` | `BLOCKED`, `CALIBRATION_EXPIRED`, with HPLC-1 suggested |
+| `Is GC-1 calibrated?` then `Can it run M-03?` | `INFO` twice; "it" means GC-1 |
+| `asdf qwerty` | `CLARIFY` with example phrases; no crash |
+
 ## Tests and metrics
 
 After `pip install -r requirements.txt` (Flask and pytest):
@@ -159,18 +176,17 @@ With `CALIBGUARD_BACKEND=real`, the store keeps one JSON file per collection. If
 python scripts/seed_data.py --dir data
 ```
 
-The built-in seed is the original demo set: HPLC-1, HPLC-2, GC-1, and UV-1; methods M-01 through M-04; HPLC-1 and GC-1 calibrated, HPLC-2 expired, UV-1 with no calibration; `runs.json` empty. Dates are relative to the day the seed runs.
-
-The files in `data/` right now are a larger working set, added on top of that seed:
-
-| File | Records |
-|---|---|
-| `instruments.json` | HPLC-1, HPLC-2, HPLC-3 (Lab A), HPLC-4 (Lab D), GC-1, GC-2 (Lab B), UV-1, UV-2 (Lab C) |
-| `methods.json` | M-01–M-02 and M-05–M-06 (HPLC), M-03 and M-07 (GC), M-04 and M-08 (UV) |
-| `calibrations.json` | HPLC-1 valid until 2027-02-06 (an older expired record is kept too), HPLC-3 valid until 2027-03-01, HPLC-4 expires 2026-12-15, GC-1 valid until 2027-05-27, UV-2 valid until 2027-11-20. HPLC-2 and GC-2 are expired. UV-1 has none |
-| `runs.json` | R-001–R-006 and R-008 are `BOOKED`. R-007 is `CANCELLED`. Booked times on the same instrument do not overlap |
+The built-in seed is the demo set: HPLC-1, HPLC-2, GC-1 and UV-1; methods M-01 to M-04; HPLC-1 and GC-1 calibrated, HPLC-2 expired, UV-1 with no calibration; `runs.json` empty. Dates are relative to the day the seed runs. The JSON files are generated at first start and are git-ignored, so each machine starts from a clean seed.
 
 Rules the validator applies, in order: the instrument and method must exist, the instrument type must match the method, a calibration must exist and still be valid on the run date, a calibration that expires within 7 days of the run is a warning only, the start must not be in the past, and the instrument must not already be booked across that method's duration.
+
+## Evidence for the Phase I report
+
+`python scripts/collect_evidence.py` runs the use cases and negative tests and writes `evidence/test_results.json` and `evidence/transcripts.md`. Screenshots are in `evidence/screenshots/`. `python scripts/build_phase1_report.py` builds `report/Group_51_A1_PhaseI_Report.pdf`. Individual contributions and commit IDs are in `CONTRIBUTIONS.md`; the video link is in `STREAM_LINK.txt`.
+
+## Limitations
+
+Rule-based NLU (no typo or paraphrase handling), compatibility by instrument type only, in-memory sessions without authentication, JSON storage for a single process, English only. Details in `docs/quality_and_limitations.md`.
 
 ## Docs
 
@@ -178,9 +194,9 @@ See [docs/architecture.md](docs/architecture.md) for the architecture, request f
 
 ## Team (Group 51)
 
-| Member | Part |
-|---|---|
-| VasuDeven | Flask API, NLU, dialogue manager, responder, contracts, architecture |
-| Shambu | JSON store, validator, actions, synthetic lab data |
-| Raj | Scenario, negative and multi-turn tests, metrics, quality checks, limitations |
-| Akshay | Audit log, calibration report endpoint, chat web page, use cases, README, final report |
+| Member | Registration No. | Part |
+|---|---|---|
+| VASU DEVAN S (coordinator) | 2025AA05328 | Flask API, NLU, dialogue manager, responder, contracts, architecture |
+| SHAMBULINGAPPA VEERAPPA BANDIVADA | 2025AA05708 | JSON store, validator, actions, synthetic lab data |
+| SAKSHAM RAJ | 2025AA05062 | Scenario, negative and multi-turn tests, metrics, quality checks, limitations |
+| AKSHAYA BASAYYA HIREMATH | 2025AA05308 | Audit log, calibration report endpoint, chat web page, use cases, README, final report |
